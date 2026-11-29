@@ -111,7 +111,7 @@ Branch: `feat/job-control`. All in `src/control.c`.
 - [ ] Pause: only a running job → `SIGSTOP`. Resume: only a paused job → `SIGCONT`. Stop: any live job → `SIGTERM`, plus `SIGCONT` if it was paused.
 - [ ] Log the request (`PAUSE_REQ`, `RESUME_REQ`, `STOP_REQ`). **Don't change the state yourself**: M2's `drain_children()` does that when `waitpid()` confirms it.
 - [ ] Reject invalid moves clearly (`Job 1 is already paused`, `Job 2 has finished`).
-- [ ] If `kill()` fails with `ESRCH`, the job just ended: call `drain_children()` and report it.
+- [ ] Check what `kill()` returns; if it fails (e.g. `ESRCH`), call `drain_children()` and report it. A job that ends by itself just as you stop it is fine: the table will show it as exited, which is what really happened.
 - [ ] `make` with no warnings → pull request `Closes #6` → reviewer: **chicenwangs (M2)**.
 
 **Done when:** `ps` shows `T` after pause and `S` after resume in your `scratch/try_control` run, and invalid moves are rejected. After merging with M2 and M4: pause job 1, wait a second, `list` shows it paused; resume, and it shows running again.
@@ -143,7 +143,7 @@ Branch: `feat/shutdown`.
 - [ ] **Final check before submitting:** unzip the ZIP in a clean folder, build from the README, run `demo.jobs`, open the repo and video links.
 
 ## Before the practical check, be able to explain
-SIGSTOP vs SIGTERM vs SIGKILL (which can be caught or ignored) · why SIGCONT after SIGTERM for a paused job · what `ESRCH` means · why a grace period then SIGKILL · why never PID 0 or -1.
+SIGSTOP vs SIGTERM vs SIGKILL (which can be caught or ignored) · why SIGCONT after SIGTERM for a paused job · why `kill()` still succeeds on a job that has just ended · why a grace period then SIGKILL · why never PID 0 or -1.
 
 ## Everyone, all project long
 
