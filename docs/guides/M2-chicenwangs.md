@@ -16,6 +16,8 @@ Read the whole guide once, then work through it in order. The checklists match t
 | 3 | Test T4 + idle reaping | #15 | Sat 19 Dec |
 | 4 | Report §2 part, §6, video, lecturer invite | #19 | Sat 19 Dec |
 
+**Your tasks live on GitHub as issues.** Each issue is one task; its label (`M2`) says it's yours, and its milestone is the due date. Issue #1 is for all four of us. [Open your issue list](https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/issues?q=is%3Aissue+label%3AM2).
+
 ## Key dates
 
 | Date | Milestone |
@@ -38,7 +40,7 @@ Read the whole guide once, then work through it in order. The checklists match t
    sudo apt update && sudo apt install -y build-essential git gh procps
    gcc --version
    ```
-   If `gh` is "not found" (older Ubuntu), install it from https://github.com/cli/cli/blob/trunk/docs/install_linux.md
+   If `gh` is "not found" (older Ubuntu), follow [GitHub CLI's Linux install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
 3. **Tell git who you are.** Use your GitHub **noreply** address so your commits are linked to your account and never rejected for exposing a private email. Find it on GitHub: profile picture → **Settings → Emails**; it looks like `12345678+username@users.noreply.github.com`.
    ```bash
    git config --global user.name  "Your Name"
@@ -58,7 +60,7 @@ Read the whole guide once, then work through it in order. The checklists match t
    You should see `[stub] menu not implemented yet` and no compiler warnings. Every module starts as a stub, so the program builds before anyone has finished.
 6. **Assign yourself your issues** (listed at the top of this guide): open each one on GitHub → **Assignees** → *assign yourself*.
 7. **Using AI?** Open `docs/ai-context/M2.md`, copy the whole file, and paste it as the first message of each new AI chat.
-8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images).
+8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images). Then tick your box on **issue #1**, or comment there if you want something in `jobs.h` changed, by **Wed 2 Dec**. Where the brief images and this guide differ, this guide wins.
 
 ## The git cycle (every task, every time)
 
@@ -94,7 +96,7 @@ make && git push
 
 ## Test your part on its own
 
-You don't have to wait for the others to check your work. Put a small test program with its own `main()` in `scratch/` and build it with `make scratch/<name>`: the Makefile links it with every module except `main.c`. Everything in `scratch/` is ignored by git, so it never gets committed.
+You don't have to wait for the others to check your work. Create the folder once with `mkdir -p scratch` (it isn't in the repo). Put a small test program with its own `main()` in it and build it with `make scratch/<name>`: the Makefile links it with every module except `main.c`. Everything in `scratch/` is ignored by git, so it never gets committed.
 
 Until M1's job table is merged (Wed 2 Dec), `find_job_by_pid()` returns NULL for every child, so test the signal handling with your own children:
 
@@ -134,7 +136,12 @@ Branch: `feat/idle-wakeup`.
 
 - [ ] §2: `waitpid()` status handling, signal handling while idle, the **job state diagram**.
 - [ ] §6 presentation summary (link, each member's segment and timestamp).
-- [ ] Edit the video; create `presentation_link.txt`.
+- [ ] **Run the video** (up to **20 minutes**). Agree the running order, collect each person's segment, edit, and create `presentation_link.txt` with a link the lecturer can open. The spec requires it to show:
+  - [ ] each member demonstrating their part and explaining one process or signal decision
+  - [ ] a menu run, and a reproducible CLI run (`--script`) that includes pause and resume
+  - [ ] a child exiting, with reaping evidence (`ps` shows no zombie)
+  - [ ] Ctrl+C cleanup with live jobs
+  - [ ] one AI suggestion that was verified or rejected (or a manual verification decision)
 - [ ] **Repo owner jobs:** help teammates who can't accept the invite, and add the lecturer as a collaborator once you have their username (issue #19: Settings → Collaborators → Add people).
 
 ## Before the practical check, be able to explain

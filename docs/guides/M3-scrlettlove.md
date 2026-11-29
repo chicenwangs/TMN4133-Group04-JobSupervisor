@@ -16,6 +16,8 @@ Read the whole guide once, then work through it in order. The checklists match t
 | 3 | Tests T3, T5 | #14, #16 | Sat 19 Dec |
 | 4 | Report §2 part, §4 summary, §7, final check | — | Sat 19 Dec |
 
+**Your tasks live on GitHub as issues.** Each issue is one task; its label (`M3`) says it's yours, and its milestone is the due date. Issue #1 is for all four of us. [Open your issue list](https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/issues?q=is%3Aissue+label%3AM3).
+
 ## Key dates
 
 | Date | Milestone |
@@ -32,13 +34,13 @@ Read the whole guide once, then work through it in order. The checklists match t
 
 ## Step 0 · Set up (once, about 20 minutes)
 
-1. **Accept the invite.** Check your email, or open https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/invitations while logged in to GitHub. Invites expire after 7 days, so do it today.
+1. **Accept the invite.** Check your email, or open [your invitation page](https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/invitations) while logged in to GitHub. Invites expire after 7 days, so do it today.
 2. **Get a Linux terminal:** Ubuntu in a VM, WSL2, or a Linux machine. On Windows, open PowerShell as administrator, run `wsl --install`, restart, then open **Ubuntu** from the Start menu. Install the tools:
    ```bash
    sudo apt update && sudo apt install -y build-essential git gh procps
    gcc --version
    ```
-   If `gh` is "not found" (older Ubuntu), install it from https://github.com/cli/cli/blob/trunk/docs/install_linux.md
+   If `gh` is "not found" (older Ubuntu), follow [GitHub CLI's Linux install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
 3. **Tell git who you are.** Use your GitHub **noreply** address so your commits are linked to your account and never rejected for exposing a private email. Find it on GitHub: profile picture → **Settings → Emails**; it looks like `12345678+username@users.noreply.github.com`.
    ```bash
    git config --global user.name  "Your Name"
@@ -58,7 +60,7 @@ Read the whole guide once, then work through it in order. The checklists match t
    You should see `[stub] menu not implemented yet` and no compiler warnings. Every module starts as a stub, so the program builds before anyone has finished.
 6. **Assign yourself your issues** (listed at the top of this guide): open each one on GitHub → **Assignees** → *assign yourself*.
 7. **Using AI?** Open `docs/ai-context/M3.md`, copy the whole file, and paste it as the first message of each new AI chat.
-8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images).
+8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images). Then tick your box on **issue #1**, or comment there if you want something in `jobs.h` changed, by **Wed 2 Dec**. Where the brief images and this guide differ, this guide wins.
 
 ## The git cycle (every task, every time)
 
@@ -94,7 +96,7 @@ make && git push
 
 ## Test your part on its own
 
-You don't have to wait for the others to check your work. Put a small test program with its own `main()` in `scratch/` and build it with `make scratch/<name>`: the Makefile links it with every module except `main.c`. Everything in `scratch/` is ignored by git, so it never gets committed.
+You don't have to wait for the others to check your work. Create the folder once with `mkdir -p scratch` (it isn't in the repo). Put a small test program with its own `main()` in it and build it with `make scratch/<name>`: the Makefile links it with every module except `main.c`. Everything in `scratch/` is ignored by git, so it never gets committed.
 
 Your functions need real jobs, so start testing once M1's job table is merged (Wed 2 Dec):
 
@@ -108,7 +110,7 @@ Your functions need real jobs, so start testing once M1's job table is merged (W
 Branch: `feat/job-control`. All in `src/control.c`.
 
 - [ ] Look up the job with `find_job(id)`. Unknown ID → clear message. Only signal live jobs from the table with `pid > 0`. **Never `kill(0, ...)` or `kill(-1, ...)`.**
-- [ ] Pause: only a running job → `SIGSTOP`. Resume: only a paused job → `SIGCONT`. Stop: any live job → `SIGTERM`, plus `SIGCONT` if it was paused.
+- [ ] Pause: only a running job → `SIGSTOP`. Resume: only a paused job → `SIGCONT`. Stop: any live job → `SIGTERM`, plus `SIGCONT` if it was paused (the log then shows `RESUMED` just before `KILLED`; that's expected).
 - [ ] Log the request (`PAUSE_REQ`, `RESUME_REQ`, `STOP_REQ`). **Don't change the state yourself**: M2's `drain_children()` does that when `waitpid()` confirms it.
 - [ ] Reject invalid moves clearly (`Job 1 is already paused`, `Job 2 has finished`).
 - [ ] Check what `kill()` returns; if it fails (e.g. `ESRCH`), call `drain_children()` and report it. A job that ends by itself just as you stop it is fine: the table will show it as exited, which is what really happened.
@@ -138,7 +140,7 @@ Branch: `feat/shutdown`.
 ## Step 4 · Report and admin — week 4
 
 - [ ] §2: signal control and shutdown order.
-- [ ] §4 group summary of AI use (from everyone's `docs/ai-log/`).
+- [ ] §4 group summary of AI use, and **Appendix A** (the AI disclosure table), both built from everyone's `docs/ai-log/` files.
 - [ ] §7 Conclusion, and the README's **Known limitations** section (the same points).
 - [ ] **Final check before submitting:** unzip the ZIP in a clean folder, build from the README, run `demo.jobs`, open the repo and video links.
 

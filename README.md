@@ -1,5 +1,7 @@
 # JobSupervisor — TMN4133 System Programming, Group 04
 
+**Repository:** https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor
+
 A Linux terminal tool, written in C, that starts small jobs, shows their state, lets you pause, resume or stop them, and cleans up every job it started when it closes. Every job's lifecycle is recorded in `jobs.log`.
 
 > **Status:** skeleton. Every module is a stub that compiles; each member replaces their stubs (see the issues).
@@ -47,7 +49,11 @@ _To be completed by M4 (issue #9)._ Planned commands, one per line (`#` starts a
 
 ### Workloads
 
-_To be completed by M1 (issue #3):_ `backup` (about 10 s, exit 0), `report` (about 3 s, fixed non-zero exit code), and `stubborn` (ignores SIGTERM; only for demonstrating the SIGKILL fallback).
+_To be completed by M1 (issue #3)._ The two documented workloads are `backup` (about 10 s, exit 0) and `report` (about 3 s, fixed non-zero exit code). `stubborn` is a test helper that ignores SIGTERM. It is used only to demonstrate the SIGKILL fallback (test T5), which the spec allows ("a supplied workload that deliberately ignores SIGTERM").
+
+### Log file
+
+Events are appended to `jobs.log` in the current directory, so run from the repository root. Each run adds to the file; it is never overwritten.
 
 ## Known limitations
 

@@ -17,6 +17,8 @@ Read the whole guide once, then work through it in order. The checklists match t
 | 4 | Tests T6, T7 | #17, #18 | Sat 19 Dec |
 | 5 | Report §2 part, §5, PDF, submission | #20 | Sun 20 Dec |
 
+**Your tasks live on GitHub as issues.** Each issue is one task; its label (`M4`) says it's yours, and its milestone is the due date. Issue #1 is for all four of us. [Open your issue list](https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/issues?q=is%3Aissue+label%3AM4).
+
 ## Key dates
 
 | Date | Milestone |
@@ -33,13 +35,13 @@ Read the whole guide once, then work through it in order. The checklists match t
 
 ## Step 0 · Set up (once, about 20 minutes)
 
-1. **Accept the invite.** Check your email, or open https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/invitations while logged in to GitHub. Invites expire after 7 days, so do it today.
+1. **Accept the invite.** Check your email, or open [your invitation page](https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/invitations) while logged in to GitHub. Invites expire after 7 days, so do it today.
 2. **Get a Linux terminal:** Ubuntu in a VM, WSL2, or a Linux machine. On Windows, open PowerShell as administrator, run `wsl --install`, restart, then open **Ubuntu** from the Start menu. Install the tools:
    ```bash
    sudo apt update && sudo apt install -y build-essential git gh procps
    gcc --version
    ```
-   If `gh` is "not found" (older Ubuntu), install it from https://github.com/cli/cli/blob/trunk/docs/install_linux.md
+   If `gh` is "not found" (older Ubuntu), follow [GitHub CLI's Linux install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
 3. **Tell git who you are.** Use your GitHub **noreply** address so your commits are linked to your account and never rejected for exposing a private email. Find it on GitHub: profile picture → **Settings → Emails**; it looks like `12345678+username@users.noreply.github.com`.
    ```bash
    git config --global user.name  "Your Name"
@@ -59,7 +61,7 @@ Read the whole guide once, then work through it in order. The checklists match t
    You should see `[stub] menu not implemented yet` and no compiler warnings. Every module starts as a stub, so the program builds before anyone has finished.
 6. **Assign yourself your issues** (listed at the top of this guide): open each one on GitHub → **Assignees** → *assign yourself*.
 7. **Using AI?** Open `docs/ai-context/M4.md`, copy the whole file, and paste it as the first message of each new AI chat.
-8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images).
+8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images). Then tick your box on **issue #1**, or comment there if you want something in `jobs.h` changed, by **Wed 2 Dec**. Where the brief images and this guide differ, this guide wins.
 
 ## The git cycle (every task, every time)
 
@@ -95,7 +97,7 @@ make && git push
 
 ## Test your part on its own
 
-You don't have to wait for the others to check your work. Put a small test program with its own `main()` in `scratch/` and build it with `make scratch/<name>`: the Makefile links it with every module except `main.c`. Everything in `scratch/` is ignored by git, so it never gets committed.
+You don't have to wait for the others to check your work. Create the folder once with `mkdir -p scratch` (it isn't in the repo). Put a small test program with its own `main()` in it and build it with `make scratch/<name>`: the Makefile links it with every module except `main.c`. Everything in `scratch/` is ignored by git, so it never gets committed.
 
 Logging and the menu run inside the real program, so you can test most of it directly:
 
@@ -145,6 +147,7 @@ Branches: `feat/script`, `feat/sigint`.
 
 - [ ] §2: menu and script flow, logging.
 - [ ] **§5 GitHub:** repo link, `v1.0` tag or commit ID, contribution table (one row per member with their PRs/commits), a Git history screenshot, one review example.
+- [ ] Collect everyone's name and matric number for the faculty cover page (with the course code, project title, group number and submission date).
 - [ ] References; final PDF formatting (faculty cover page, contents, numbering, captions, Times New Roman 12).
 - [ ] Tag the final version: `git tag v1.0 && git push origin v1.0`.
 - [ ] Build `TMN4133SP-Group04-JobSupervisor.zip` and submit it on eLEAP (after M3's clean-folder check).
