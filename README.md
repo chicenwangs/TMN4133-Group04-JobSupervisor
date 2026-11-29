@@ -39,7 +39,7 @@ _To be completed by M4 (issue #9)._ Planned commands, one per line (`#` starts a
 
 | Command | Effect |
 |---|---|
-| `start <workload>` | start `backup` or `report` |
+| `start <workload>` | start `backup` or `report` (or `stubborn`, the test workload for the SIGKILL fallback) |
 | `list` | show job ID, PID, workload, state and outcome |
 | `pause <id>` / `resume <id>` / `stop <id>` | send SIGSTOP / SIGCONT / SIGTERM to that job |
 | `wait <seconds>` | wait while still collecting child events |
