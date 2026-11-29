@@ -1,0 +1,135 @@
+# Your guide: M3 · Control & shutdown (scrlettlove)
+
+**Your part:** pausing, resuming and stopping jobs. **Your files:** `src/control.c`.
+**Your issues:** code #6, #7 · tests #14 (T3), #16 (T5).
+**You review** pull requests from M4 (Walisj). **Your reviewer** is M2 (chicenwangs).
+
+Read the whole guide once, then work through it in order. Tick the boxes as you go.
+
+## Key dates
+
+| Date | Milestone |
+|---|---|
+| Sun 29 Nov | Week 1 ends: repo ready, everyone has accepted the invite and built the skeleton |
+| **Wed 2 Dec** | M1's job table and `start_job()` merged (everyone else builds on it) |
+| **Sun 6 Dec** | **Checkpoint:** one job works end to end from the menu: start, run, exit, reaped, logged |
+| **Sun 13 Dec** | **Feature freeze:** every feature merged to `main`; only bug fixes after this |
+| 14-19 Dec | Tests T1-T7, report, video |
+| **Sat 19 Dec** | Everything ready (internal target) |
+| Sun 20 Dec | Submit (one day of buffer) |
+| Mon 21 Dec | Official deadline (time is on eLEAP) |
+
+## Step 0 · Set up (once, about 20 minutes)
+
+1. **Accept the invite.** Check your email, or open https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/invitations while logged in to GitHub. Invites expire after 7 days, so do it today.
+2. **Get a Linux terminal:** Ubuntu in a VM, WSL2, or a Linux machine. Install the tools:
+   ```bash
+   sudo apt update && sudo apt install -y build-essential git gh procps
+   gcc --version
+   ```
+3. **Tell git who you are.** Use the email on your GitHub account, or commits won't count as yours:
+   ```bash
+   git config --global user.name  "Your Name"
+   git config --global user.email "the-email-on-your-github-account@example.com"
+   ```
+4. **Log in and clone:**
+   ```bash
+   gh auth login                     # GitHub.com → HTTPS → login with a web browser
+   gh repo clone chicenwangs/TMN4133-Group04-JobSupervisor
+   cd TMN4133-Group04-JobSupervisor
+   ```
+5. **Build and run the skeleton:**
+   ```bash
+   make
+   ./jobsupervisor
+   ```
+   You should see `[stub] menu not implemented yet` and no compiler warnings. Every module starts as a stub, so the program builds before anyone has finished.
+6. **Assign yourself your issues** (listed at the top of this guide): open each one on GitHub → **Assignees** → *assign yourself*.
+7. **Using AI?** Open `docs/ai-context/M3.md`, copy the whole file, and paste it as the first message of each new AI chat.
+8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images).
+
+## Step 1 · Pause, resume, stop (issue #6) — checkpoint **Sun 6 Dec**
+
+Branch: `feat/job-control`. All in `src/control.c`.
+
+- [ ] Look up the job with `find_job(id)`. Unknown ID → clear message. Only signal live jobs from the table with `pid > 0`. **Never `kill(0, ...)` or `kill(-1, ...)`.**
+- [ ] Pause: only a running job → `SIGSTOP`. Resume: only a paused job → `SIGCONT`. Stop: any live job → `SIGTERM`, plus `SIGCONT` if it was paused.
+- [ ] Log the request (`PAUSE_REQ`, `RESUME_REQ`, `STOP_REQ`). **Don't change the state yourself**: M2's `drain_children()` does that when `waitpid()` confirms it.
+- [ ] Reject invalid moves clearly (`Job 1 is already paused`, `Job 2 has finished`).
+- [ ] If `kill()` fails with `ESRCH`, the job just ended: call `drain_children()` and report it.
+- [ ] `make` with no warnings → pull request `Closes #6` → reviewer: **chicenwangs (M2)**.
+
+**Done when:** pause job 1, wait a second, and `list` shows it paused; resume, and it shows running again.
+
+## Step 2 · Shutdown (issue #7) — feature freeze **Sun 13 Dec**
+
+Branch: `feat/shutdown`.
+
+- [ ] `shutdown_all()` runs only once and sets the flag that makes `start_job()` refuse new jobs.
+- [ ] Send `SIGTERM` to every live job (+ `SIGCONT` to paused ones).
+- [ ] Wait up to 3 seconds (`GRACE_PERIOD_MS`), calling `wait_for_event(-1, remaining)` until no live jobs remain.
+- [ ] `SIGKILL` anything still alive and log `FORCE_KILL`. Wait again briefly so everything is reaped.
+- [ ] Log `SHUTDOWN remaining=0` last.
+- [ ] Needs M2's real `wait_for_event()` (#4, #5) to test properly; coordinate with chicenwangs.
+
+**Done when:** exit with a running, a paused and a `stubborn` job → all three are gone in `ps`, and the log shows `STOP_REQ`, `FORCE_KILL` for stubborn, and `SHUTDOWN remaining=0`.
+
+## Step 3 · Your tests (issues #14, #16) — week 4
+
+- [ ] **T3:** two jobs; pause one while the other keeps running; resume; it continues.
+- [ ] **T5:** Ctrl+C with live jobs (including a paused one) in the menu, and in a script during `wait`; menu Exit; script `exit` and end of file. `ps` before and after, plus the final `SHUTDOWN` line. Show the fallback with `stubborn`.
+- [ ] Add the results to `docs/test-results.md`.
+
+## Step 4 · Report and admin — week 4
+
+- [ ] §2: signal control and shutdown order.
+- [ ] §4 group summary of AI use (from everyone's `docs/ai-log/`).
+- [ ] §7 Conclusion.
+- [ ] **Final check before submitting:** unzip the ZIP in a clean folder, build from the README, run `demo.jobs`, open the repo and video links.
+
+## Before the practical check, be able to explain
+SIGSTOP vs SIGTERM vs SIGKILL (which can be caught or ignored) · why SIGCONT after SIGTERM for a paused job · what `ESRCH` means · why a grace period then SIGKILL · why never PID 0 or -1.
+
+## The git cycle (every task, every time)
+
+```bash
+git switch main
+git pull                              # get everyone's latest work
+git switch -c feat/short-name         # e.g. feat/job-table, feat/sigchld
+# ... edit your files ...
+make                                  # must build with no warnings
+./jobsupervisor                       # try it
+git add src/your-file.c
+git commit -m "Add job table and start_job()"   # say what changed, not "update"
+git push -u origin feat/short-name
+```
+
+Then on GitHub: **Compare & pull request** → the template opens. Write `Closes #N`, say how you tested it, tick the AI-use box, and choose your reviewer on the right. Wait for the green **build** check and an approval, then **Merge pull request** (keep the default "Create a merge commit"). Finally:
+
+```bash
+git switch main && git pull           # your merged work is now on main
+git branch -d feat/short-name
+```
+
+**Someone else merged while you were working?** `git switch feat/short-name && git merge main`, fix any conflicts, `make`, then push again.
+
+**Reviewing someone's pull request:** open it → **Files changed** → read it, and ask about anything you don't understand. Try it locally with `gh pr checkout <number>` and `make`. Then **Review changes** → *Approve* or *Request changes*. Reviews count as evidence for the GitHub marks.
+
+## Everyone, all project long
+
+- **Log AI use as you go** in `docs/ai-log/M3.md` (one row per real use). Don't reconstruct it at the end. Never fake logs, screenshots, commits or test results.
+- **Record test results** in `docs/test-results.md` as you run them, and save terminal screenshots in `docs/evidence/`, named by test (e.g. `T4-ps-check.png`).
+- Write **your own §4 reflection**: one feature/change/test you did (point to a file, commit or test ID), one technical decision and why, how you checked it and what you learned, and your AI use (or a non-use declaration).
+- **Record your segment** of the video: demonstrate your part and explain one process or signal decision.
+- **Prepare for the practical check** (no AI, 3-4 minutes): you may be asked about *any* module. Before submission we do a one-hour walkthrough where each person explains their module to the others.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The contract | `src/jobs.h` |
+| Your AI context file | `docs/ai-context/M3.md` |
+| Your AI log | `docs/ai-log/M3.md` |
+| Test results | `docs/test-results.md` |
+| Team brief images | `docs/brief/` |
+| Workflow rules | `docs/WORKFLOW.md` |

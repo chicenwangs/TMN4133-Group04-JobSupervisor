@@ -1,0 +1,14 @@
+# demo.jobs - full job lifecycle for ./jobsupervisor --script demo.jobs
+# One command per line. Lines starting with # are comments.
+# wait N pauses the script for N seconds while child events are still collected.
+start backup
+list
+pause 1
+wait 1
+list
+resume 1
+wait 1
+stop 1
+wait 1
+list
+exit

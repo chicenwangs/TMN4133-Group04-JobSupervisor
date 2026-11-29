@@ -1,0 +1,62 @@
+# JobSupervisor — TMN4133 System Programming, Group 04
+
+A Linux terminal tool, written in C, that starts small jobs, shows their state, lets you pause, resume or stop them, and cleans up every job it started when it closes. Every job's lifecycle is recorded in `jobs.log`.
+
+> **Status:** skeleton. Every module is a stub that compiles; each member replaces their stubs (see the issues).
+
+## Team
+
+| Role | GitHub | Owns | Files |
+|---|---|---|---|
+| **M1** Launch | `dygnrbtrsy` | starting the jobs | `src/jobs.c`, `workloads/backup.c`, `workloads/report.c`, `workloads/stubborn.c`, `Makefile` |
+| **M2** Child events | `chicenwangs` | noticing when jobs change | `src/events.c` |
+| **M3** Control & shutdown | `scrlettlove` | pausing, resuming and stopping jobs | `src/control.c` |
+| **M4** Interface & logging | `Walisj` | everything the user sees | `src/ui.c`, `src/log.c`, `src/main.c`, `demo.jobs` |
+
+## Build
+
+Requires Linux, GCC and make.
+
+```bash
+make            # builds ./jobsupervisor and the workloads in ./workloads/
+make clean
+```
+
+Equivalent compiler command: `gcc -Wall -Wextra -g -o jobsupervisor src/*.c` (plus one `gcc` per workload). It must build with **no warnings**; GitHub Actions also builds every pull request with `-Werror`.
+
+## Run
+
+Run from the repository root (the workloads are started from `./workloads/`).
+
+```bash
+./jobsupervisor                       # interactive menu
+./jobsupervisor --script demo.jobs    # run commands from a file
+```
+
+### Script syntax
+
+_To be completed by M4._ Planned commands, one per line (`#` starts a comment):
+
+| Command | Effect |
+|---|---|
+| `start <workload>` | start `backup` or `report` |
+| `list` | show job ID, PID, workload, state and outcome |
+| `pause <id>` / `resume <id>` / `stop <id>` | send SIGSTOP / SIGCONT / SIGTERM to that job |
+| `wait <seconds>` | wait while still collecting child events |
+| `exit` | clean up and end (end of file does the same) |
+
+### Workloads
+
+_To be completed by M1:_ `backup` (about 10 s, exit 0), `report` (about 3 s, fixed non-zero exit code), and `stubborn` (ignores SIGTERM; only for demonstrating the SIGKILL fallback).
+
+## Known limitations
+
+_To be completed before submission._
+
+## For the team
+
+- Your step-by-step guide: [`docs/guides/`](docs/guides/)
+- AI context to paste into your AI chat: [`docs/ai-context/`](docs/ai-context/)
+- How we use GitHub: [`docs/WORKFLOW.md`](docs/WORKFLOW.md)
+- Test results: [`docs/test-results.md`](docs/test-results.md) · AI disclosure logs: [`docs/ai-log/`](docs/ai-log/)
+- Team brief (8 images): [`docs/brief/`](docs/brief/)

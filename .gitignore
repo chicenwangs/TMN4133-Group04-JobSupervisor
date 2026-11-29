@@ -1,0 +1,14 @@
+# build output
+jobsupervisor
+workloads/backup
+workloads/report
+workloads/stubborn
+*.o
+
+# runtime log: the submitted jobs.log comes from the documented final run (M1)
+jobs.log
+
+# editors
+.vscode/
+.idea/
+*.swp
