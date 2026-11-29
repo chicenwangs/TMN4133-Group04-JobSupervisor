@@ -35,7 +35,7 @@ Run from the repository root (the workloads are started from `./workloads/`).
 
 ### Script syntax
 
-_To be completed by M4._ Planned commands, one per line (`#` starts a comment):
+_To be completed by M4 (issue #9)._ Planned commands, one per line (`#` starts a comment):
 
 | Command | Effect |
 |---|---|
@@ -47,16 +47,17 @@ _To be completed by M4._ Planned commands, one per line (`#` starts a comment):
 
 ### Workloads
 
-_To be completed by M1:_ `backup` (about 10 s, exit 0), `report` (about 3 s, fixed non-zero exit code), and `stubborn` (ignores SIGTERM; only for demonstrating the SIGKILL fallback).
+_To be completed by M1 (issue #3):_ `backup` (about 10 s, exit 0), `report` (about 3 s, fixed non-zero exit code), and `stubborn` (ignores SIGTERM; only for demonstrating the SIGKILL fallback).
 
 ## Known limitations
 
-_To be completed before submission._
+_To be completed by M3 before submission (same points as report §7)._
 
 ## For the team
 
 - Your step-by-step guide: [`docs/guides/`](docs/guides/)
 - AI context to paste into your AI chat: [`docs/ai-context/`](docs/ai-context/)
 - How we use GitHub: [`docs/WORKFLOW.md`](docs/WORKFLOW.md)
+- Try your module on its own: put a test `main()` in `scratch/try_x.c` and run `make scratch/try_x` (`scratch/` is not committed)
 - Test results: [`docs/test-results.md`](docs/test-results.md) · AI disclosure logs: [`docs/ai-log/`](docs/ai-log/)
 - Team brief (8 images): [`docs/brief/`](docs/brief/)

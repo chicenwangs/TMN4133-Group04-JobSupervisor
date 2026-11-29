@@ -5,6 +5,9 @@ workloads/report
 workloads/stubborn
 *.o
 
+# personal test programs (make scratch/<name>)
+scratch/
+
 # runtime log: the submitted jobs.log comes from the documented final run (M1)
 jobs.log
 
