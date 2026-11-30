@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "jobs.h"
 
 static job_t jobs[MAX_JOB_RECORDS];
@@ -6,6 +7,33 @@ static int njobs = 0;
 
 int start_job(const char *workload)
 {
+	if (shutting_down()) {
+		fprintf(stderr, "Cannot start job: shutdown in progress\n");
+		log_event("FAIL", -1, -1, "shutdown in progress");
+		return -1;
+	}
+
+	if (workload == NULL ||
+		(strcmp(workload, "backup") != 0 &&
+		strcmp(workload, "report") != 0 &&
+		strcmp(workload, "stubborn") != 0)) {
+		fprintf(stderr, "Cannot start job: choose backup, report or stubborn\n");
+		log_event("FAIL", -1, -1, "unknown workload");
+		return -1;
+	}
+
+	if (active_job_count() >= MAX_ACTIVE_JOBS) {
+		fprintf(stderr, "Cannot start job: four jobs are already active\n");
+		log_event("FAIL", -1, -1, "active job limit reached");
+		return -1;
+	}
+
+	if (njobs >= MAX_JOB_RECORDS) {
+		fprintf(stderr, "Cannot start job: job history is full\n");
+		log_event("FAIL", -1, -1, "job history is full");
+		return -1;
+	}
+
 	printf("[stub] start_job(\"%s\"): not implemented yet (M1, issue #2)\n", workload);
 	return -1;
 }
