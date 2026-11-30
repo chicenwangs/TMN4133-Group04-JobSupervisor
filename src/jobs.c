@@ -1,9 +1,12 @@
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
+#include <errno.h>
 #include "jobs.h"
 
 static job_t jobs[MAX_JOB_RECORDS];
 static int njobs = 0;
+static int next_id = 1;
 
 int start_job(const char *workload)
 {
@@ -34,8 +37,41 @@ int start_job(const char *workload)
 		return -1;
 	}
 
-	printf("[stub] start_job(\"%s\"): not implemented yet (M1, issue #2)\n", workload);
-	return -1;
+	char path[sizeof "./workloads/" + WORKLOAD_NAME_LEN];
+	snprintf(path, sizeof path, "./workloads/%s", workload);
+
+	pid_t pid = fork();
+
+	if (pid == -1) {
+		perror("fork");
+		log_event("FAIL", -1, -1, "fork failed");
+		return -1;
+	}
+
+	if (pid == 0) {
+		if (setpgid(0, 0) == -1) {
+			perror("setpgid");
+			_exit(126);
+		}
+
+		execl(path, workload, (char *)NULL);
+		fprintf(stderr, "exec %s: %s\n", path, strerror(errno));
+		_exit(127);
+	}
+
+	job_t *job = &jobs[njobs];
+	job->id = next_id++;
+	job->pid = pid;
+	snprintf(job->workload, sizeof job->workload, "%s", workload);
+	job->state = JOB_RUNNING;
+	njobs++;
+
+	char detail[sizeof "workload=" + WORKLOAD_NAME_LEN];
+	snprintf(detail, sizeof detail, "workload=%s", workload);
+	log_event("START", job->id, pid, detail);
+
+	printf("Started job %d (pid %ld)\n", job->id, (long)pid);
+	return job->id;
 }
 
 job_t *find_job(int id)
