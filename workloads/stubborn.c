@@ -1,14 +1,25 @@
 /*
  * stubborn - test workload that ignores SIGTERM, to demonstrate the SIGKILL fallback.
  * Owner: M1. Issue #3.
- *
- * PLACEHOLDER so the build works. Replace with a deterministic workload:
- * fixed duration, fixed exit code, a line of output at start and end.
  */
+
+#include <signal.h>
 #include <stdio.h>
+#include <unistd.h>
 
 int main(void)
 {
-    printf("stubborn: placeholder, not implemented yet (M1, issue #3)\n");
-    return 0;
+	/* Ignore SIGTERM so the supervisor cna test its SIGKILL fallbacl */
+	if (signal(SIGTERM, SIG_IGN) == SIG_ERR) {
+		perror("signal");
+		return -1;
+	}
+
+	puts("stubborn: started");
+	fflush(stdout);
+
+	sleep(30);
+
+	puts("stubborn: finished");
+	return 0;
 }

@@ -49,7 +49,17 @@ _To be completed by M4 (issue #9)._ Planned commands, one per line (`#` starts a
 
 ### Workloads
 
-_To be completed by M1 (issue #3)._ The two documented workloads are `backup` (about 10 s, exit 0) and `report` (about 3 s, fixed non-zero exit code). `stubborn` is a test helper that ignores SIGTERM. It is used only to demonstrate the SIGKILL fallback (test T5), which the spec allows ("a supplied workload that deliberately ignores SIGTERM").
+`backup` and `report` are the two documented workloads. Each prints one line
+when it starts and one when it finishes.
+
+| Workload | Approximate runtime | Exit code on completion |
+| --- | --- | --- |
+| `backup` | 10 seconds | `0` |
+| `report` | 3 seconds | `3` |
+
+`stubborn` is a test helper used only for the T5 SIGKILL fallback demo.
+It ignores SIGTERM and exits with `0` after about 30 seconds if allowed
+to finish normally.
 
 ### Log file
 
