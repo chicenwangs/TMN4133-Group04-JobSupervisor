@@ -132,8 +132,8 @@ const char *job_state_name(job_state state)
 	switch (state) {
 	case JOB_RUNNING: return "running";
 	case JOB_PAUSED:  return "paused";
- 	case JOB_EXITED:  return "exited";
-    	case JOB_KILLED:  return "killed";
-   	}
-    	return "unknown";
+	case JOB_EXITED:  return "exited";
+	case JOB_KILLED:  return "killed";
+	}
+	return "unknown";
 }
