@@ -1,3 +1,8 @@
+/*
+ * jobs.c - job table and job launch
+ * Owner: M1. Issues #2 and #3.
+ */
+
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -8,6 +13,7 @@ static job_t jobs[MAX_JOB_RECORDS];
 static int njobs = 0;
 static int next_id = 1;
 
+/* Starts a workload and returns its job ID or -1 if the request fails */
 int start_job(const char *workload)
 {
 	if (shutting_down()) {
@@ -59,6 +65,7 @@ int start_job(const char *workload)
 		_exit(127);
 	}
 
+	/* Set the child's group before returning even if the parent runs first */
 	if (setpgid(pid, pid) == -1 && errno != EACCES && errno != ESRCH) {
 		perror("setpgid (parent)");
 	}
@@ -78,6 +85,7 @@ int start_job(const char *workload)
 	return job->id;
 }
 
+/* Finds a job by its assigned ID */
 job_t *find_job(int id)
 {
 	for (int i = 0; i < njobs; i++) {
@@ -87,6 +95,7 @@ job_t *find_job(int id)
 	return NULL;
 }
 
+/* Finds the most recent job with the given process ID */
 job_t *find_job_by_pid(pid_t pid)
 {
 	for (int i = njobs - 1; i >= 0; i--) {
@@ -96,11 +105,13 @@ job_t *find_job_by_pid(pid_t pid)
 	return NULL;
 }
 
+/* Counts all recorded jobs including finished ones */
 int job_count(void)
 {
 	return njobs;
 }
 
+/* Returns the job at a table index or NULL if the index is out of range */
 job_t *job_at(int index)
 {
 	if (index < 0 || index >= njobs)
@@ -109,6 +120,7 @@ job_t *job_at(int index)
 	return &jobs[index];
 }
 
+/* Counts jobs that are running or paused */
 int active_job_count(void)
 {
 	int active = 0;
@@ -122,11 +134,13 @@ int active_job_count(void)
 	return active;
 }
 
+/* Returns 1 if the job is running or paused, or 0 otherwise */
 int job_is_live(const job_t *job)
 {
 	return job != NULL && (job->state == JOB_RUNNING || job->state == JOB_PAUSED);
 }
 
+/* Returns the text label for a job state */
 const char *job_state_name(job_state state)
 {
 	switch (state) {
