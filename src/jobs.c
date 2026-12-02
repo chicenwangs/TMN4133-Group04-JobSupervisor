@@ -59,6 +59,10 @@ int start_job(const char *workload)
 		_exit(127);
 	}
 
+	if (setpgid(pid, pid) == -1 && errno != EACCES && errno != ESRCH) {
+		perror("setpgid (parent)");
+	}
+
 	job_t *job = &jobs[njobs];
 	job->id = next_id++;
 	job->pid = pid;
