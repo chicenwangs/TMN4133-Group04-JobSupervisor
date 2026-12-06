@@ -43,6 +43,14 @@ static int set_pipe_flags(int fd)
     return 0;
 }
 
+/* Close the self-pipe and mark it unused (used when setup fails). */
+static void close_pipe(void)
+{
+    close(pipe_fds[0]);
+    close(pipe_fds[1]);
+    pipe_fds[0] = pipe_fds[1] = -1;
+}
+
 /* SIGCHLD handler. Only async-signal-safe work is allowed here, so no
  * waitpid(), printf() or log_event(): just wake the main loop. */
 static void on_sigchld(int sig)
@@ -53,6 +61,10 @@ static void on_sigchld(int sig)
 
 int events_init(void)
 {
+    /* Already set up: calling it again must not leak a second pipe. */
+    if (pipe_fds[0] != -1)
+        return 0;
+
     if (pipe(pipe_fds) == -1) {
         perror("pipe");
         return -1;
@@ -60,9 +72,7 @@ int events_init(void)
 
     if (set_pipe_flags(pipe_fds[0]) == -1 || set_pipe_flags(pipe_fds[1]) == -1) {
         perror("fcntl");
-        close(pipe_fds[0]);
-        close(pipe_fds[1]);
-        pipe_fds[0] = pipe_fds[1] = -1;
+        close_pipe();
         return -1;
     }
 
@@ -77,6 +87,7 @@ int events_init(void)
 
     if (sigaction(SIGCHLD, &sa, NULL) == -1) {
         perror("sigaction(SIGCHLD)");
+        close_pipe();
         return -1;
     }
 
@@ -119,6 +130,8 @@ void drain_children(void)
             break;
         }
 
+        /* No printing here: the job table and the log record the change,
+         * and the interface (M4) decides what to show and when. */
         job_t *job = find_job_by_pid(pid);
         if (job == NULL)
             continue;                   /* not one of our jobs: ignore */
@@ -130,13 +143,11 @@ void drain_children(void)
             job->exit_code = WEXITSTATUS(status);
             snprintf(detail, sizeof detail, "code=%d", job->exit_code);
             log_event("EXIT", job->id, pid, detail);
-            printf("[job %d exited, code %d]\n", job->id, job->exit_code);
         } else if (WIFSIGNALED(status)) {
             job->state = JOB_KILLED;
             job->term_signal = WTERMSIG(status);
             snprintf(detail, sizeof detail, "signal=%d", job->term_signal);
             log_event("KILLED", job->id, pid, detail);
-            printf("[job %d killed by signal %d]\n", job->id, job->term_signal);
         } else if (WIFSTOPPED(status)) {
             job->state = JOB_PAUSED;
             log_event("PAUSED", job->id, pid, "");
@@ -145,8 +156,6 @@ void drain_children(void)
             log_event("RESUMED", job->id, pid, "");
         }
     }
-
-    fflush(stdout);
 }
 
 int wait_for_event(int fd, int timeout_ms)
@@ -192,6 +201,15 @@ int wait_for_event(int fd, int timeout_ms)
     /* Always collect child changes, even after a timeout or input wake-up:
      * it's cheap, and it guarantees nothing is left as a zombie. */
     drain_children();
+
+    /* POLLNVAL: one of the fds isn't open (closed or invalid). poll()
+     * would return straight away every time, so a caller looping on 0 would
+     * spin at 100% CPU. Report it as an error instead. Children were still
+     * collected above. */
+    if ((fds[0].revents & POLLNVAL) || (nfds == 2 && (fds[1].revents & POLLNVAL))) {
+        errno = EBADF;
+        return -1;
+    }
 
     /* POLLHUP/POLLERR count as "readable" so the caller's read sees EOF or
      * the error instead of waiting forever. */
