@@ -9,7 +9,7 @@ Add a row as soon as you run a test. Use separate rows when results differ by mo
 | T3 Pause and resume | M3 | | | | | |
 | T4 Stop and reap | M2 | | | | | |
 | T5 Ctrl+C and exit | M3 | | | | | |
-| T6 Invalid input and capacity | M4 | | | | | |
+| T6a Invalid input and capacity | M4 | | | | | |
 | T7 Log persistence | M4 | | | | | |
 
 ## Log excerpts

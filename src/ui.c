@@ -86,7 +86,7 @@ static int parse_int_strict(const char *s, int *out){
 }
 
 static void print_menu(void){
-	printf("\n=== JObSupervisor MEnu ===\n");
+	printf("\n=== JobSupervisor Menu ===\n");
 	printf("1 Start\n");
 	printf("2 List\n");
 	printf("3 Pause\n");
@@ -225,7 +225,7 @@ default: fprintf(stderr, "Invalid choice: choose 1....6\n");
 	}
 
 		if (sigint_pending() && !g_sigint_printed){
-			printf("CTrl+C received, shutting down...\n");
+			printf("ctrl + C received, shutting down...\n");
 			fflush(stdout);
 	}
 	return 0;
@@ -339,7 +339,7 @@ int run_script(const char *path){
 			char *arg = trim_whitespace(line +5);
 			int id = 0;
 			if (parse_int_strict(arg, &id) != 0 || id <= 0 ){
-				report_script_error(line_no, "paese requires a positive job ID");
+				report_script_error(line_no, "pause requires a positive job ID");
 			}else{
 				pause_job(id);
 			}
@@ -375,7 +375,7 @@ int run_script(const char *path){
 					}
 		if(sigint_pending() && !g_sigint_printed){
 			g_sigint_printed = 1;
-			printf("CTRL+c received, shutting down...\n");
+			printf("ctrl + c received, shutting down...\n");
 			fflush(stdout);
 		}
 
