@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <ctype.h>
+#include <time.h>
 
 int sigint_int(void){
 	return 0;
@@ -207,10 +209,142 @@ default: fprintf(stderr, "Invalid choice: choose 1....6\n");
 	return 0;
 }
 
-int run_script(const char *path)
-{
-		printf("[stub] script mode not implemented yet (M4, issue 9): %s\n", path);
-	return 0;
+
+static char *trim_whitespace(char *s){
+	while (*s != '\0' && isspace((unsigned char)*s)) {
+		s++;
+	}
+	size_t len = strlen(s);
+	while (len> 0 && isspace((unsigned char)s[len - 1])){
+		s[--len] = '\0';
+	}
+	return s;
 }
 
+static long elapsed_ms_monotonic(const struct timespec * start){
+	struct timespec now;
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	long sec = now.tv_sec - start->tv_sec;
+	long nsec = now.tv_nsec - start->tv_nsec;
+	return sec * 1000L + nsec / 1000000L;
+}
 
+static void wait_responsive(int seconds)
+{
+	if (seconds <=0){
+		drain_children();
+		return;
+	}
+
+	long total_ms = (long)seconds * 1000L;
+	struct timespec start;
+	clock_gettime(CLOCK_MONOTONIC, &start);
+	while (!sigint_pending() && !shutting_down()){
+		drain_children();
+		long elapsed = elapsed_ms_monotonic(&start);
+		long remaining = total_ms - elapsed;
+		if (remaining <= 0 ){
+			break;
+		}
+		int step_ms = (remaining > 250L) ? 250 : (int)remaining;
+		wait_for_event(-1, step_ms);
+	}
+	drain_children();
+}
+
+static void report_script_error(int line_no, const char *reason)
+{
+	fprintf(stderr, "LIne %d: %s\n", line_no, reason);
+	char detail[256];
+	snprintf(detail, sizeof detail, "line=%d %s", line_no, reason);
+	log_event("ERROR", -1, -1, detail);
+}
+
+int run_script(const char *path){
+	log_set_mode("CLI");
+	if ((path == NULL) || path[0] == '\0'){
+		report_script_error(0, "missing script path");
+		return 1;
+	}
+
+	FILE *fp = fopen(path, "r");
+	if (fp == NULL){
+		fprintf(stderr, "jobsupervisor: cannot open script '%s' : %s\n", path, strerror(errno));
+		log_event("ERROR", -1, -1, "cannot open script");
+		return 1;
+	}
+	char raw[256];
+	int line_no = 0;
+
+	while (!sigint_pending() && !shutting_down()){
+		drain_children();
+		if (fgets(raw, sizeof raw, fp)== NULL){
+			break;
+		}
+		line_no++;
+		raw[strcspn(raw, "\r\n")] = '\0';
+
+		char *line = trim_whitespace(raw);
+		if (line[0] == '\0' || line[0] == '#'){
+			continue;
+		}
+
+		printf("> %s\n", line);
+		fflush(stdout);
+
+		if(strcmp(line, "list") == 0){
+			list_jobs_table();
+		}else if(strcmp(line, "exit") ==  0){
+			break;
+		}else if (strncmp(line, "start", 5) == 0 && (line[5] == ' ' || line[5] == '\t')){
+			char *arg = trim_whitespace(line +5);
+			if (arg[0] == '\0'){
+				report_script_error(line_no, "start requires a workload");
+			}else{
+				start_job(arg);
+			}
+		}else if(strncmp(line, "pause", 5)== 0 &&
+				(line[5] == ' ' || line[5] == '\t')){
+			char *arg = trim_whitespace(line +5);
+			int id = 0;
+			if (parse_int_strict(arg, &id) != 0 || id <= 0 ){
+				report_script_error(line_no, "paese requires a positive job ID");
+			}else{
+				pause_job(id);
+			}
+		}else if(strncmp(line, "resume", 6) == 0 &&
+				(line[6] == ' ' || line[6] == '\t')){
+			char *arg = trim_whitespace(line +6);
+			int id=0;
+			if (parse_int_strict(arg, &id) != 0 || id<= 0){
+					report_script_error(line_no, "resume requires a positive job ID");
+					}else{
+					resume_job(id);
+					}
+					}else if (strncmp(line, "stop", 4) == 0 &&
+						(line[4] == ' ' || line[4] == '\t')){
+					char *arg = trim_whitespace(line + 4);
+					int id=0;
+					if (parse_int_strict(arg, &id) != 0 || id <= 0){
+					report_script_error(line_no, "stop requires a positive job ID");
+					}else{
+					stop_job(id);
+					}
+					}else if(strncmp(line, "wait", 4) == 0 &&
+						(line[4] == ' ' || line[4] == '\t')){
+					char *arg = trim_whitespace(line +4);
+					int secs =0;
+					if (parse_int_strict(arg, &secs) != 0 || secs < 0){
+					report_script_error(line_no, "wait rewuires a positive job ID");
+					}else{
+					wait_responsive(secs);
+					}
+					}else{
+						report_script_error(line_no, "unknown command");
+					}
+	}
+
+drain_children();
+fclose(fp);
+return 0;
+	}
