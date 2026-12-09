@@ -37,27 +37,31 @@ Read the whole guide once, then work through it in order. The checklists match t
 1. **Accept the invite.** Check your email, or open [your invitation page](https://github.com/chicenwangs/TMN4133-Group04-JobSupervisor/invitations) while logged in to GitHub. Invites expire after 7 days, so do it today.
 2. **Get a Linux terminal:** Ubuntu in a VM, WSL2, or a Linux machine. On Windows, open PowerShell as administrator, run `wsl --install`, restart, then open **Ubuntu** from the Start menu. Install the tools:
    ```bash
-   sudo apt update && sudo apt install -y build-essential git gh procps
-   gcc --version
+       sudo apt update && sudo apt install -y build-essential git gh procps
+       gcc --version
+   ```
    ```
    If `gh` is "not found" (older Ubuntu), follow [GitHub CLI's Linux install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
+   ```
 3. **Tell git who you are.** Use your GitHub **noreply** address so your commits are linked to your account and never rejected for exposing a private email. Find it on GitHub: profile picture → **Settings → Emails**; it looks like `12345678+username@users.noreply.github.com`.
    ```bash
-   git config --global user.name  "Your Name"
-   git config --global user.email "12345678+username@users.noreply.github.com"
+       git config --global user.name  "Your Name"
+       git config --global user.email "12345678+username@users.noreply.github.com"
    ```
 4. **Log in and clone.** For `gh auth login` choose: GitHub.com → HTTPS → **Yes** (authenticate Git) → Login with a web browser.
    ```bash
-   gh auth login
-   gh repo clone chicenwangs/TMN4133-Group04-JobSupervisor
-   cd TMN4133-Group04-JobSupervisor
+       gh auth login
+       gh repo clone chicenwangs/TMN4133-Group04-JobSupervisor
+       cd TMN4133-Group04-JobSupervisor
    ```
 5. **Build and run the skeleton:**
    ```bash
-   make
-   ./jobsupervisor
+       make
+       ./jobsupervisor
+   ```
    ```
    You should see `[stub] menu not implemented yet` and no compiler warnings. Every module starts as a stub, so the program builds before anyone has finished.
+   ```
 6. **Assign yourself your issues** (listed at the top of this guide): open each one on GitHub → **Assignees** → *assign yourself*.
 7. **Using AI?** Open `docs/ai-context/M3.md`, copy the whole file, and paste it as the first message of each new AI chat.
 8. **Read** `src/jobs.h` (the contract everyone codes against) and `docs/brief/` (the 8 brief images). Then tick your box on **issue #1**, or comment there if you want something in `jobs.h` changed, by **Wed 2 Dec**. Where the brief images and this guide differ, this guide wins.
@@ -109,7 +113,7 @@ Your functions need real jobs, so start testing once M1's job table is merged (W
 
 Branch: `feat/job-control`. All in `src/control.c`.
 
-- [ ] Look up the job with `find_job(id)`. Unknown ID → clear message. Only signal live jobs from the table with `pid > 0`. **Never `kill(0, ...)` or `kill(-1, ...)`.**
+- [ ] Look up the job with `find_job(id)`. Unknown ID → clear message. Only signal live jobs from the table with `pid > 0`. **Never** `kill(0, ...)` **or** `kill(-1, ...)`**.**
 - [ ] Pause: only a running job → `SIGSTOP`. Resume: only a paused job → `SIGCONT`. Stop: any live job → `SIGTERM`, plus `SIGCONT` if it was paused (the log then shows `RESUMED` just before `KILLED`; that's expected).
 - [ ] Log the request (`PAUSE_REQ`, `RESUME_REQ`, `STOP_REQ`). **Don't change the state yourself**: M2's `drain_children()` does that when `waitpid()` confirms it.
 - [ ] Reject invalid moves clearly (`Job 1 is already paused`, `Job 2 has finished`).
@@ -145,6 +149,7 @@ Branch: `feat/shutdown`.
 - [ ] **Final check before submitting:** unzip the ZIP in a clean folder, build from the README, run `demo.jobs`, open the repo and video links.
 
 ## Before the practical check, be able to explain
+
 SIGSTOP vs SIGTERM vs SIGKILL (which can be caught or ignored) · why SIGCONT after SIGTERM for a paused job · why `kill()` still succeeds on a job that has just ended · why a grace period then SIGKILL · why never PID 0 or -1.
 
 ## Everyone, all project long
