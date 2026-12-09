@@ -13,17 +13,34 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <time.h>
+#include <signal.h>
 
-int sigint_int(void){
-	return 0;
+
+static volatile sig_atomic_t g_sigint_flag = 0;
+static volatile sig_atomic_t g_sigint_printed = 0;
+static void handle_sigint(int sig)
+{
+	(void)sig;
+	g_sigint_flag =1;
+	wake_main_loop();
 }
 
 int sigint_init(void){
-	return 0;
+	struct sigaction sa;
+	memset(&sa, 0, sizeof sa);
+	sa.sa_handler = handle_sigint;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	
+	if (sigaction(SIGINT, &sa, NULL) != 0){
+		perror("sigaction(SIGINT");
+		return -1;
+}
+return 0;
 }
 
 int sigint_pending(void){
-	return 0;
+	return g_sigint_flag !=0;
 }
 
 static int read_line(char *buf, size_t size){
@@ -206,6 +223,11 @@ default: fprintf(stderr, "Invalid choice: choose 1....6\n");
 				break;
 		}
 	}
+
+		if (sigint_pending() && !g_sigint_printed){
+			printf("CTrl+C received, shutting down...\n");
+			fflush(stdout);
+	}
 	return 0;
 }
 
@@ -248,6 +270,13 @@ static void wait_responsive(int seconds)
 		}
 		int step_ms = (remaining > 250L) ? 250 : (int)remaining;
 		wait_for_event(-1, step_ms);
+		if (sigint_pending()){
+			break;
+	}
+	}
+	if (sigint_pending()){
+		printf("Ctrl +C received, shutting down...\n");
+		fflush(stdout);
 	}
 	drain_children();
 }
@@ -276,7 +305,8 @@ int run_script(const char *path){
 	char raw[256];
 	int line_no = 0;
 
-	while (!sigint_pending() && !shutting_down()){
+	while (!sigint_pending() && !shutting_down())
+	{
 		drain_children();
 		if (fgets(raw, sizeof raw, fp)== NULL){
 			break;
@@ -288,6 +318,7 @@ int run_script(const char *path){
 		if (line[0] == '\0' || line[0] == '#'){
 			continue;
 		}
+	
 
 		printf("> %s\n", line);
 		fflush(stdout);
@@ -318,33 +349,39 @@ int run_script(const char *path){
 			int id=0;
 			if (parse_int_strict(arg, &id) != 0 || id<= 0){
 					report_script_error(line_no, "resume requires a positive job ID");
-					}else{
+				}else{
 					resume_job(id);
-					}
-					}else if (strncmp(line, "stop", 4) == 0 &&
+				}
+				}else if (strncmp(line, "stop", 4) == 0 &&
 						(line[4] == ' ' || line[4] == '\t')){
 					char *arg = trim_whitespace(line + 4);
 					int id=0;
 					if (parse_int_strict(arg, &id) != 0 || id <= 0){
 					report_script_error(line_no, "stop requires a positive job ID");
-					}else{
+				}else{
 					stop_job(id);
-					}
-					}else if(strncmp(line, "wait", 4) == 0 &&
+				}
+				}else if(strncmp(line, "wait", 4) == 0 &&
 						(line[4] == ' ' || line[4] == '\t')){
 					char *arg = trim_whitespace(line +4);
 					int secs =0;
-					if (parse_int_strict(arg, &secs) != 0 || secs < 0){
-					report_script_error(line_no, "wait rewuires a positive job ID");
-					}else{
+				if (parse_int_strict(arg, &secs) != 0 || secs < 0){
+					report_script_error(line_no, "wait requires a positive job ID");
+				}else{
 					wait_responsive(secs);
 					}
-					}else{
+				}else{
 						report_script_error(line_no, "unknown command");
 					}
-	}
+		if(sigint_pending() && !g_sigint_printed){
+			g_sigint_printed = 1;
+			printf("CTRL+c received, shutting down...\n");
+			fflush(stdout);
+		}
+
 
 drain_children();
 fclose(fp);
 return 0;
 	}
+
