@@ -37,7 +37,7 @@ Run from the repository root (the workloads are started from `./workloads/`).
 
 ### Script syntax
 
-_To be completed by M4 (issue #9)._ Planned commands, one per line (`#` starts a comment):
+Commands,are read  one per line (`#` starts a comment, blank lines are ignored and reaching EOF exits cleanly). Each valid command line is echoed before it runs):
 
 | Command | Effect |
 |---|---|
@@ -47,6 +47,7 @@ _To be completed by M4 (issue #9)._ Planned commands, one per line (`#` starts a
 | `wait <seconds>` | wait while still collecting child events |
 | `exit` | clean up and end (end of file does the same) |
 
+Invalid lines or bad arguements are reported with their line number, skipped withour stopping the script and logged ad 'ERROR' in 'jobs.log'.
 ### Workloads
 
 `backup` and `report` are the two documented workloads. Each prints one line
