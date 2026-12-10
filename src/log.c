@@ -53,14 +53,15 @@ return;
 }
 
 if(id >=0){
-if (fprintf(log_fp, "job=%d", id) <0){
+if (fprintf(log_fp, " job=%d", id) < 0)
+{
 report_log_error(errno);
 return;
 }
 }
 
 if(pid >0){
-if(fprintf(log_fp, "pid=%ld", (long)pid) <0){
+if(fprintf(log_fp, " pid=%ld", (long)pid) <0){
 report_log_error(errno);
 return;
 }
