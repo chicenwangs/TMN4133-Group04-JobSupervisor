@@ -377,6 +377,8 @@ int run_script(const char *path){
 			g_sigint_printed = 1;
 			printf("ctrl + c received, shutting down...\n");
 			fflush(stdout);
+
+		}
 		}
 
 
