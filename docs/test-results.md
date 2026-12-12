@@ -64,14 +64,15 @@ scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSuperv
 ```
 Script exit and end of file:
 ```
-scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 7 jobs.log
-2026-12-12 11:04:30  CLI   START      job=1 pid=1527 workload=backup
-2026-12-12 11:04:30  CLI   START      job=2 pid=1528 workload=stubborn
-2026-12-12 11:04:30  CLI   STOP_REQ   job=1 pid=1527
-2026-12-12 11:04:30  CLI   STOP_REQ   job=2 pid=1528
-2026-12-12 11:04:30  CLI   KILLED     job=1 pid=1527 signal=15
-2026-12-12 11:04:30  CLI   KILLED     job=2 pid=1528 signal=15
-2026-12-12 11:04:30  CLI   SHUTDOWN   remaining=0
+scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 8 jobs.log
+2026-12-12 21:37:05  CLI   START      job=1 pid=1288 workload=backup
+2026-12-12 21:37:05  CLI   START      job=2 pid=1289 workload=stubborn
+2026-12-12 21:37:06  CLI   STOP_REQ   job=1 pid=1288
+2026-12-12 21:37:06  CLI   STOP_REQ   job=2 pid=1289
+2026-12-12 21:37:06  CLI   KILLED     job=1 pid=1288 signal=15
+2026-12-12 21:37:09  CLI   FORCE_KILL job=2 pid=1289
+2026-12-12 21:37:09  CLI   KILLED     job=2 pid=1289 signal=9
+2026-12-12 21:37:09  CLI   SHUTDOWN   remaining=0
 ```
 <!-- ### T4 (stop and reap)
 ```
