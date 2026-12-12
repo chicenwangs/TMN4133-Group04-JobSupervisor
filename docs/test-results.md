@@ -28,21 +28,50 @@ scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSuperv
 ```
 
 T5 (Ctrl+C and Exit)
-
+Ctrl+C with live jobs (including a paused one) in the menu:
 ```
-Ctrl+C:
-2026-12-10 22:46:09  MENU  START      job=1 pid=5298 workload=backup
-2026-12-10 22:46:10  MENU  STOP_REQ   job=1 pid=5298
-2026-12-10 22:46:10  MENU  KILLED     job=1 pid=5298 signal=15
-2026-12-10 22:46:10  MENU  SHUTDOWN   remaining=0
-
+scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 13 jobs.log
+2026-12-12 10:59:08  MENU  START      job=1 pid=1403 workload=backup
+2026-12-12 10:59:11  MENU  START      job=2 pid=1404 workload=backup
+2026-12-12 10:59:13  MENU  START      job=3 pid=1405 workload=stubborn
+2026-12-12 10:59:15  MENU  PAUSE_REQ  job=2 pid=1404
+2026-12-12 10:59:15  MENU  PAUSED     job=2 pid=1404
+2026-12-12 10:59:16  MENU  STOP_REQ   job=1 pid=1403
+2026-12-12 10:59:16  MENU  STOP_REQ   job=2 pid=1404
+2026-12-12 10:59:16  MENU  STOP_REQ   job=3 pid=1405
+2026-12-12 10:59:16  MENU  KILLED     job=1 pid=1403 signal=15
+2026-12-12 10:59:16  MENU  KILLED     job=2 pid=1404 signal=15
+2026-12-12 10:59:19  MENU  FORCE_KILL job=3 pid=1405
+2026-12-12 10:59:19  MENU  KILLED     job=3 pid=1405 signal=9
+2026-12-12 10:59:19  MENU  SHUTDOWN   remaining=0
+```
+Ctrl+C with live jobs (including a paused one) in a script during wait:
+```
+scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 4 jobs.log
+2026-12-12 11:02:38  CLI   START      job=1 pid=1467 workload=backup
+2026-12-12 11:02:39  CLI   STOP_REQ   job=1 pid=1467
+2026-12-12 11:02:39  CLI   KILLED     job=1 pid=1467 signal=15
+2026-12-12 11:02:39  CLI   SHUTDOWN   remaining=0
+```
 Exit on Menu:
+```
 scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 5 jobs.log
 2026-12-10 22:42:00  MENU  SHUTDOWN   remaining=0
 2026-12-10 22:45:00  MENU  START      job=1 pid=5266 workload=backup
 2026-12-10 22:45:03  MENU  STOP_REQ   job=1 pid=5266
 2026-12-10 22:45:03  MENU  KILLED     job=1 pid=5266 signal=15
 2026-12-10 22:45:03  MENU  SHUTDOWN   remaining=0
+```
+Script exit and end of file:
+```
+scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 7 jobs.log
+2026-12-12 11:04:30  CLI   START      job=1 pid=1527 workload=backup
+2026-12-12 11:04:30  CLI   START      job=2 pid=1528 workload=stubborn
+2026-12-12 11:04:30  CLI   STOP_REQ   job=1 pid=1527
+2026-12-12 11:04:30  CLI   STOP_REQ   job=2 pid=1528
+2026-12-12 11:04:30  CLI   KILLED     job=1 pid=1527 signal=15
+2026-12-12 11:04:30  CLI   KILLED     job=2 pid=1528 signal=15
+2026-12-12 11:04:30  CLI   SHUTDOWN   remaining=0
 ```
 <!-- ### T4 (stop and reap)
 ```
