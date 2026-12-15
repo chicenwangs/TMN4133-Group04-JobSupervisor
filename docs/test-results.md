@@ -9,7 +9,7 @@ Add a row as soon as you run a test. Use separate rows when results differ by mo
 | T2b Reap while idle | M1 (idle case with M2) | 1. Start `report` from the menu. 2. Leave the menu waiting for input. 3. After 4 seconds, check the child PID with `ps` and read `jobs.log` from a second terminal. | The supervisor reaps the child and logs its exit while the menu waits for input. | `ps` showed no row for PID 14806, and `jobs.log` recorded exit code 3 while the menu was idle. | Pass | `docs/evidence/T2-normal-failed-exits` |
 | T2c Exec failure | M1 | 1. Rename `workloads/report` to `workloads/report.bak`. 2. Start `report` from the menu. 3. Select List and check `jobs.log`. | The failed launch is recorded with exit code 127 and the supervisor remains usable. | List still worked and showed job 2 (PID 15302) with exit code 127. `jobs.log` recorded the same PID and code. | Pass | `docs/evidence/T2-normal-failed-exits` |
 | T3 Pause and resume | M3 |1. Start two backup jobs from the menu. 2. Pause job 1, run list and ps. 3. Resume job 1, run list and ps|Job 1 reports paused (T in ps) while job 2 stays running (S in ps). After resume, job 1 returns to running (S in ps) and finishes|Job 1 paused and resumed as expected while job 2 kept running; ps and list matched|Pass|`docs/evidence/T3-pause-resume`|
-| T4 Stop and reap | M2 | | | | | |
+| T4 Stop and reap | M2 | Menu, two runs. Run 1: start backup, check ps (S), stop it, check ps. Run 2: start backup, pause it, check ps (T), stop it, check ps; then start report and leave the menu idle until it finishes; check ps for the job and for any children of the supervisor. | Each stopped job is killed (sig=15) and gone from ps, with no zombie (Z). The paused job is stopped too (SIGTERM + SIGCONT). report exits on its own while the menu waits: EXIT code=3 logged, no zombie. | Both backups were killed (sig=15) and disappeared from ps while the supervisor kept running; the paused one showed T before the stop, and the log shows RESUMED then KILLED. report finished while the menu was idle, was logged as EXIT code=3, and the supervisor had no children left. | Pass | [T4 screenshots](evidence/T4-stop-reap/) |
 | T5 Ctrl+C and exit | M3 |1. Start backup, paused backup, and stubborn in menu; press Ctrl+C 2. Test menu Exit, script wait + Ctrl+C, script exit, and script EOF. 3. Check ps and jobs.log|All live/paused jobs receive SIGTERM (+ SIGCONT if paused); stubborn is force-killed with SIGKILL (FORCE_KILL in log); no children remain in ps; SHUTDOWN remaining=0 is logged|All jobs terminated and reaped in every mode; ps showed no remaining processes; jobs.log recorded STOP_REQ, FORCE_KILL, and SHUTDOWN remaining=0|Pass|`docs/evidence/T5-ctrlc-exit` |
 | T6a Invalid input and capacity | M4 | Menu mode (`./jobsupervisor`): Entered invalid choices (`abc`, `-1`), unknown job ID (`99`), finished job ID (`1`), and attempted a 5th concurrent job. | Clear rejection messages displayed; 5th job rejected; running jobs remain active and unaffected. | Clear rejection messages printed (`Invalid choice`, `No job with ID 99`, `Job has finished`, `four jobs are already active`); 4 active jobs continued without crashing. | Pass | `docs/evidence/T6a-invalid-input` |
 |T6b Invalid input and capacity | M4 | Script mode (`./jobsupervisor --script scratch/test_t6b.jobs`): Ran malformed command (`paws 1`), unknown job ID (`pause 99`), completed job ID (`start report`, `wait 6`, `list`, `stop 1`), and 5 concurrent `start backup` commands followed by `list` and `exit`. | Each invalid command/ID and the 5th concurrent job is rejected with a clear message; `ERROR`/`FAIL` logged; running jobs remain unaffected and terminate cleanly on `exit`. | `paws 1` skipped (`LIne 2: unknown command`, logged `ERROR`); `pause 99` rejected (`No job with ID 99`); `stop 1` rejected (`Job 1 has finished (exit code 3)`); 5th `start backup` rejected (`Cannot start job: four jobs are already active`, logged `FAIL`); jobs 2–5 remained `running` until `SHUTDOWN remaining=0`. | Pass | `docs/evidence/T6a-invalid-input` |
@@ -164,11 +164,21 @@ T7 (Log Persistence)
 2026-12-13 13:53:23  MENU  EXIT       job=1 pid=4790 code=3
 2026-12-13 13:53:32  MENU  SHUTDOWN   remaining=0
 ```
-<!-- ### T4 (stop and reap)
+
+T4 (stop and reap)
 ```
-paste the exact jobs.log lines here
+2026-12-14 19:16:13  MENU  START      job=1 pid=969 workload=backup
+2026-12-14 19:16:17  MENU  STOP_REQ   job=1 pid=969
+2026-12-14 19:16:17  MENU  KILLED     job=1 pid=969 signal=15
+2026-12-14 19:22:13  MENU  START      job=1 pid=1058 workload=backup
+2026-12-14 19:22:15  MENU  PAUSE_REQ  job=1 pid=1058
+2026-12-14 19:22:15  MENU  PAUSED     job=1 pid=1058
+2026-12-14 19:23:31  MENU  STOP_REQ   job=1 pid=1058
+2026-12-14 19:23:31  MENU  RESUMED    job=1 pid=1058
+2026-12-14 19:23:31  MENU  KILLED     job=1 pid=1058 signal=15
+2026-12-14 19:26:24  MENU  START      job=2 pid=1079 workload=report
+2026-12-14 19:26:27  MENU  EXIT       job=2 pid=1079 code=3
 ```
--->
 
 ## Defects found
 
