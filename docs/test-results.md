@@ -4,8 +4,10 @@ Add a row as soon as you run a test. Use separate rows when results differ by mo
 
 | Test | Owner | Mode and steps | Expected | Actual | Pass/Fail | Evidence |
 |---|---|---|---|---|---|---|
-| T1 Build and launch | M1 | | | | | |
-| T2 Normal and failed exits | M1 (idle case with M2) | | | | | |
+| T1 Build and launch | M1 | Ran `gcc --version` and `make -B`. Started `backup` and `report` in one menu session, then selected List. | Build completes without warnings. Each workload receives a distinct job ID and PID. | GCC 15.2.0 built all targets with no warnings and exit code 0. List showed `backup` as job 1 (PID 5368) and `report` as job 2 (PID 5429). | Pass | `docs/evidence/T1-build-launch` |
+| T2a Normal and non-zero exits | M1 | 1. Start `backup` and `report` from the menu. 2. Let both finish. 3. Select List and check `jobs.log`. | `backup` exits with code 0 and `report` exits with code 3. | List and `jobs.log` showed exit code 0 for `backup` (PID 5368) and exit code 3 for `report` (PID 5429). | Pass | `docs/evidence/T1-build-launch` |
+| T2b Reap while idle | M1 (idle case with M2) | 1. Start `report` from the menu. 2. Leave the menu waiting for input. 3. After 4 seconds, check the child PID with `ps` and read `jobs.log` from a second terminal. | The supervisor reaps the child and logs its exit while the menu waits for input. | `ps` showed no row for PID 14806, and `jobs.log` recorded exit code 3 while the menu was idle. | Pass | `docs/evidence/T2-normal-failed-exits` |
+| T2c Exec failure | M1 | 1. Rename `workloads/report` to `workloads/report.bak`. 2. Start `report` from the menu. 3. Select List and check `jobs.log`. | The failed launch is recorded with exit code 127 and the supervisor remains usable. | List still worked and showed job 2 (PID 15302) with exit code 127. `jobs.log` recorded the same PID and code. | Pass | `docs/evidence/T2-normal-failed-exits` |
 | T3 Pause and resume | M3 |1. Start two backup jobs from the menu. 2. Pause job 1, run list and ps. 3. Resume job 1, run list and ps|Job 1 reports paused (T in ps) while job 2 stays running (S in ps). After resume, job 1 returns to running (S in ps) and finishes|Job 1 paused and resumed as expected while job 2 kept running; ps and list matched|Pass|`docs/evidence/T3-pause-resume`|
 | T4 Stop and reap | M2 | | | | | |
 | T5 Ctrl+C and exit | M3 |1. Start backup, paused backup, and stubborn in menu; press Ctrl+C 2. Test menu Exit, script wait + Ctrl+C, script exit, and script EOF. 3. Check ps and jobs.log|All live/paused jobs receive SIGTERM (+ SIGCONT if paused); stubborn is force-killed with SIGKILL (FORCE_KILL in log); no children remain in ps; SHUTDOWN remaining=0 is logged|All jobs terminated and reaped in every mode; ps showed no remaining processes; jobs.log recorded STOP_REQ, FORCE_KILL, and SHUTDOWN remaining=0|Pass|`docs/evidence/T5-ctrlc-exit` |
@@ -14,6 +16,31 @@ Add a row as soon as you run a test. Use separate rows when results differ by mo
 | T7 Log persistence | M4 | Executed Session 1 (`./jobsupervisor --script demo.jobs`), then Session 2 (`./jobsupervisor`) without deleting `jobs.log`. | Session 2 appends timestamped events directly below Session 1 without overwriting `jobs.log`. | Session 2 lines appended cleanly below Session 1; timestamps, job IDs, and PIDs matched terminal output. | Pass | `docs/evidence/T7-log-persistence`|
 
 ## Log excerpts
+T1 (Build and Launch)
+```
+batrisyia@batrisyia:~/TMN4133-Group04-JobSupervisor$ tail -n 20 jobs.log
+2026-12-14 13:40:46  MENU  START      job=1 pid=5368 workload=backup
+2026-12-14 13:40:56  MENU  EXIT       job=1 pid=5368 code=0
+2026-12-14 13:41:16  MENU  START      job=2 pid=5429 workload=report
+2026-12-14 13:41:19  MENU  EXIT       job=2 pid=5429 code=3
+2026-12-14 13:41:49  MENU  SHUTDOWN   remaining=0
+```
+
+T2a (Normal and non-zero exits)
+See the T1 log excerpt above. The menu and `jobs.log` both showed that `backup` (PID 5368) exited with code 0 and `report` (PID 5429) exited with code 3.
+
+T2b (Reap while idle)
+```
+2026-12-14 14:13:01  MENU  START      job=1 pid=14806 workload=report
+2026-12-14 14:13:04  MENU  EXIT       job=1 pid=14806 code=3
+```
+
+T2c (Exec failure)
+```
+2026-12-14 14:21:08  MENU  START      job=2 pid=15302 workload=report
+2026-12-14 14:21:08  MENU  EXIT       job=2 pid=15302 code=127
+```
+
 T3 (Pause and Resume)
 ```
 scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSupervisor$ tail -n 15 jobs.log
