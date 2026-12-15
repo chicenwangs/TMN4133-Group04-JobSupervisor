@@ -9,8 +9,9 @@ Add a row as soon as you run a test. Use separate rows when results differ by mo
 | T3 Pause and resume | M3 |1. Start two backup jobs from the menu. 2. Pause job 1, run list and ps. 3. Resume job 1, run list and ps|Job 1 reports paused (T in ps) while job 2 stays running (S in ps). After resume, job 1 returns to running (S in ps) and finishes|Job 1 paused and resumed as expected while job 2 kept running; ps and list matched|Pass|`docs/evidence/T3-pause-resume`|
 | T4 Stop and reap | M2 | | | | | |
 | T5 Ctrl+C and exit | M3 |1. Start backup, paused backup, and stubborn in menu; press Ctrl+C 2. Test menu Exit, script wait + Ctrl+C, script exit, and script EOF. 3. Check ps and jobs.log|All live/paused jobs receive SIGTERM (+ SIGCONT if paused); stubborn is force-killed with SIGKILL (FORCE_KILL in log); no children remain in ps; SHUTDOWN remaining=0 is logged|All jobs terminated and reaped in every mode; ps showed no remaining processes; jobs.log recorded STOP_REQ, FORCE_KILL, and SHUTDOWN remaining=0|Pass|`docs/evidence/T5-ctrlc-exit` |
-| T6a Invalid input and capacity | M4 | | | | | |
-| T7 Log persistence | M4 | | | | | |
+| T6a Invalid input and capacity | M4 | Menu mode (`./jobsupervisor`): Entered invalid choices (`abc`, `-1`), unknown job ID (`99`), finished job ID (`1`), and attempted a 5th concurrent job. | Clear rejection messages displayed; 5th job rejected; running jobs remain active and unaffected. | Clear rejection messages printed (`Invalid choice`, `No job with ID 99`, `Job has finished`, `four jobs are already active`); 4 active jobs continued without crashing. | Pass | `docs/evidence/T6a-invalid-input` |
+|T6b Invalid input and capacity | M4 | Script mode (`./jobsupervisor --script scratch/test_t6b.jobs`): Ran malformed command (`paws 1`), unknown job ID (`pause 99`), completed job ID (`start report`, `wait 6`, `list`, `stop 1`), and 5 concurrent `start backup` commands followed by `list` and `exit`. | Each invalid command/ID and the 5th concurrent job is rejected with a clear message; `ERROR`/`FAIL` logged; running jobs remain unaffected and terminate cleanly on `exit`. | `paws 1` skipped (`LIne 2: unknown command`, logged `ERROR`); `pause 99` rejected (`No job with ID 99`); `stop 1` rejected (`Job 1 has finished (exit code 3)`); 5th `start backup` rejected (`Cannot start job: four jobs are already active`, logged `FAIL`); jobs 2–5 remained `running` until `SHUTDOWN remaining=0`. | Pass | `docs/evidence/T6a-invalid-input` |
+| T7 Log persistence | M4 | Executed Session 1 (`./jobsupervisor --script demo.jobs`), then Session 2 (`./jobsupervisor`) without deleting `jobs.log`. | Session 2 appends timestamped events directly below Session 1 without overwriting `jobs.log`. | Session 2 lines appended cleanly below Session 1; timestamps, job IDs, and PIDs matched terminal output. | Pass | `docs/evidence/T7-log-persistence`|
 
 ## Log excerpts
 T3 (Pause and Resume)
@@ -73,6 +74,68 @@ scarlett@scarscar:/mnt/c/Users/user/Desktop/SP/Project/TMN4133-Group04-JobSuperv
 2026-12-12 21:37:09  CLI   FORCE_KILL job=2 pid=1289
 2026-12-12 21:37:09  CLI   KILLED     job=2 pid=1289 signal=9
 2026-12-12 21:37:09  CLI   SHUTDOWN   remaining=0
+```
+T6a (Invalid Input and Capacity - Menu Mode)
+```
+2026-12-11 20:42:20  MENU  PAUSE_REQ  job=2 pid=9428
+2026-12-11 20:42:20  MENU  PAUSED     job=2 pid=9428
+2026-12-11 20:42:23  MENU  START      job=3 pid=9454 workload=backup
+2026-12-11 20:42:26  MENU  PAUSE_REQ  job=3 pid=9454
+2026-12-11 20:42:26  MENU  PAUSED     job=3 pid=9454
+2026-12-11 20:42:30  MENU  START      job=4 pid=9504 workload=backup
+2026-12-11 20:42:32  MENU  PAUSE_REQ  job=4 pid=9504
+2026-12-11 20:42:32  MENU  PAUSED     job=4 pid=9504
+2026-12-11 20:42:45  MENU  FAIL       active job limit reached
+2026-12-11 20:44:40  MENU  FAIL       active job limit reached
+```
+
+T6b (Invalid Input and Capacity - Script Mode)
+```
+2026-12-15 10:18:06  CLI   ERROR      line=2 unknown command
+2026-12-15 10:18:06  CLI   START      job=1 pid=4339 workload=report
+2026-12-15 10:18:10  CLI   EXIT       job=1 pid=4339 code=3
+2026-12-15 10:18:12  CLI   START      job=2 pid=4377 workload=backup
+2026-12-15 10:18:12  CLI   START      job=3 pid=4378 workload=backup
+2026-12-15 10:18:12  CLI   START      job=4 pid=4379 workload=backup
+2026-12-15 10:18:12  CLI   START      job=5 pid=4380 workload=backup
+2026-12-15 10:18:12  CLI   FAIL       active job limit reached
+2026-12-15 10:18:12  CLI   STOP_REQ   job=2 pid=4377
+2026-12-15 10:18:12  CLI   STOP_REQ   job=3 pid=4378
+2026-12-15 10:18:12  CLI   STOP_REQ   job=4 pid=4379
+2026-12-15 10:18:12  CLI   STOP_REQ   job=5 pid=4380
+2026-12-15 10:18:12  CLI   KILLED     job=2 pid=4377 signal=15
+2026-12-15 10:18:12  CLI   KILLED     job=3 pid=4378 signal=15
+2026-12-15 10:18:12  CLI   KILLED     job=4 pid=4379 signal=15
+2026-12-15 10:18:12  CLI   KILLED     job=5 pid=4380 signal=15
+2026-12-15 10:18:12  CLI   SHUTDOWN   remaining=0
+```
+
+T7 (Log Persistence)
+```
+2026-12-11 20:44:47  MENU  RESUME_REQ job=1 pid=9371
+2026-12-11 20:44:47  MENU  RESUMED    job=1 pid=9371
+2026-12-11 20:44:55  MENU  EXIT       job=1 pid=9371 code=0
+2026-12-11 20:45:02  MENU  START      job=5 pid=9890 workload=report
+2026-12-11 20:45:05  MENU  EXIT       job=5 pid=9890 code=3
+2026-12-11 20:49:25  MENU  STOP_REQ   job=2 pid=9428
+2026-12-11 20:49:25  MENU  STOP_REQ   job=3 pid=9454
+2026-12-11 20:49:25  MENU  STOP_REQ   job=4 pid=9504
+2026-12-11 20:49:26  MENU  RESUMED    job=2 pid=9428
+2026-12-11 20:49:26  MENU  KILLED     job=4 pid=9504 signal=15
+2026-12-11 20:49:26  MENU  KILLED     job=3 pid=9454 signal=15
+2026-12-11 20:49:26  MENU  KILLED     job=2 pid=9428 signal=15
+2026-12-11 20:49:26  MENU  SHUTDOWN   remaining=0
+2026-12-13 13:51:29  CLI   START      job=1 pid=4657 workload=backup
+2026-12-13 13:51:29  CLI   PAUSE_REQ  job=1 pid=4657
+2026-12-13 13:51:29  CLI   PAUSED     job=1 pid=4657
+2026-12-13 13:51:30  CLI   RESUME_REQ job=1 pid=4657
+2026-12-13 13:51:30  CLI   RESUMED    job=1 pid=4657
+2026-12-13 13:51:31  CLI   STOP_REQ   job=1 pid=4657
+2026-12-13 13:51:31  CLI   KILLED     job=1 pid=4657 signal=15
+2026-12-13 13:51:34  CLI   SHUTDOWN   remaining=0
+2026-12-13 13:53:19  MENU  START      job=1 pid=4790 workload=report
+2026-12-13 13:53:23  MENU  EXIT       job=1 pid=4790 code=3
+2026-12-13 13:53:32  MENU  SHUTDOWN   remaining=0
 ```
 <!-- ### T4 (stop and reap)
 ```
